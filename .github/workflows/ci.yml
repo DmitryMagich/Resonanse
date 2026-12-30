@@ -39,6 +39,16 @@ jobs:
           --configuration Release
           --no-build
 
+      - name: Check Docker
+        run: docker info
+
+      - name: Integration tests
+        run: >
+          dotnet test
+          --project tests/Resonanse.IntegrationTests/Resonanse.IntegrationTests.csproj
+          --configuration Release
+          --no-build
+
       - name: NuGet security audit
         run: >
           dotnet restore Resonanse.sln
