@@ -1,0 +1,78 @@
+name: Resonanse CI
+
+on:
+  push:
+    branches:
+      - '**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend CI
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore Resonanse.sln
+
+      - name: Build
+        run: dotnet build Resonanse.sln --configuration Release --no-restore
+
+      - name: Unit tests
+        run: >
+          dotnet test
+          --project tests/Resonanse.UnitTests/Resonanse.UnitTests.csproj
+          --configuration Release
+          --no-build
+
+      - name: NuGet security audit
+        run: >
+          dotnet restore Resonanse.sln
+          --force-evaluate
+          -p:NuGetAuditMode=all
+          -p:WarningsAsErrors=NU1903%3BNU1904
+
+  frontend:
+    name: Frontend CI
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    defaults:
+      run:
+        working-directory: Resonanse.Web
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: Resonanse.Web/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: npm security audit
+        run: npm audit --audit-level=high
