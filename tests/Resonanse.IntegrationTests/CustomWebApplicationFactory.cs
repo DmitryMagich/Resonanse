@@ -17,8 +17,7 @@ public class CustomWebApplicationFactory : WebApplicationFactory<Program>, IAsyn
     public const string TestAdminPassword = "test-admin-password";
     public const string TestJwtSigningKey = "test-signing-key-at-least-32-characters-long-xyz-12345";
 
-    private readonly PostgreSqlContainer _dbContainer = new PostgreSqlBuilder()
-        .WithImage("postgres:17-alpine")
+    private readonly PostgreSqlContainer _dbContainer = new PostgreSqlBuilder("postgres:17-alpine")
         .WithDatabase("resonanse_test")
         .WithUsername("test")
         .WithPassword("test")
